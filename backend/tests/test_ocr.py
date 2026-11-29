@@ -73,8 +73,9 @@ def test_ocr_upload_recognize_preview_save_and_horizontal_label_order(tmp_path):
     saved = client.get(f"/api/books/{page['book_id']}/pages").json()[0]
     # OCR now prepares derived sentence pairs/label boxes before optional review.
     assert saved['export_boxes']
-    assert {key: value for key, value in saved.items() if key != 'export_boxes'} == {
-        key: value for key, value in page.items() if key != 'export_boxes'}
+    rows = saved['review_rows']
+    assert [row['source'] for row in rows] == ['天地', '玄黃']
+    assert saved == {**page, 'export_boxes': saved['export_boxes'], 'review_rows': rows}
     files = list((tmp_path / 'backend/data/.workspace/ocr' / page['id']).glob('*.json'))
     assert len(files) == 1 and TOKEN not in files[0].read_text(encoding='utf-8')
     assert client.put(url, json={

@@ -184,7 +184,10 @@ def test_batch_skips_existing_edits_and_ocr_results(tmp_path):
         assert len(calls)==2  # One manual OCR, one new page in the batch.
         assert [p['status'] for p in completed['pages']]==['skipped','skipped','succeeded']
         assert client.get(f"/api/pages/{first['id']}/ocr").json()['result_id']==original['result_id']
-        assert client.get(f"/api/books/{book['id']}/pages").json()[1]==edited
+        saved = client.get(f"/api/books/{book['id']}/pages").json()[1]
+        rows = saved['review_rows']
+        assert [row['source'] for row in rows] == ['Đã sửa']
+        assert saved == {**edited, 'review_rows': rows}
 
 
 def test_explicit_force_keeps_previous_result_history(tmp_path):
